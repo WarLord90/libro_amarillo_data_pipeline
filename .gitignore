@@ -1,11 +1,38 @@
 # Archivos sensibles
 .env
+*.env
 
 # Archivos de entorno / compilación
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
+*.db
+
+# Entornos virtuales
+.venv/
+venv/
+env/
+
+# Configuración de IDEs
 .vscode/
 .idea/
+
+# Archivos del sistema
 .DS_Store
+Thumbs.db
+
+# Archivos de logs
+*.log
+
+# Archivos temporales
+*.tmp
+*.bak
+
+# Archivos de Jupyter
+.ipynb_checkpoints/
+
+# Carpetas de cache o resultados
+.cache/
+dist/
+build/
