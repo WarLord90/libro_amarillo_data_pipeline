@@ -1,25 +1,31 @@
 # ---------- BASE ----------
 FROM python:3.12-slim
 
+# ---------- DEPENDENCIAS DEL SISTEMA ----------
+RUN apt-get update && apt-get install -y \
+    curl \
+    gnupg \
+    unixodbc \
+    unixodbc-dev \
+    libgssapi-krb5-2 \
+    apt-transport-https \
+    && rm -rf /var/lib/apt/lists/*
+
+# ---------- DRIVER ODBC DE MICROSOFT ----------
+RUN curl https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg && \
+    echo "deb [arch=amd64 signed-by=/usr/share/keyrings/microsoft-prod.gpg] https://packages.microsoft.com/debian/12/prod bookworm main" > /etc/apt/sources.list.d/mssql-release.list && \
+    apt-get update && ACCEPT_EULA=Y apt-get install -y msodbcsql17 && \
+    rm -rf /var/lib/apt/lists/*
+
 # ---------- CONFIGURACIÓN ----------
-# Establecer directorio de trabajo
 WORKDIR /app
 
-# Copiar los archivos de requerimientos
 COPY requirements.txt .
-
-# Instalar dependencias
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copiar todo el proyecto al contenedor
 COPY . .
 
-# Crear carpetas necesarias (por si no existen)
 RUN mkdir -p data outputs
-
-# Variables de entorno (por seguridad)
 ENV PYTHONUNBUFFERED=1
 
-# ---------- COMANDO DE EJECUCIÓN ----------
-# Cambia main.py si tu archivo principal tiene otro nombre
 CMD ["python", "main.py"]
